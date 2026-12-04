@@ -377,15 +377,16 @@
   <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMin slice" role="img" aria-labelledby="scene-title">
     <title id="scene-title">星屑の漂うネイビーの空の下で、地平から柔らかい光が差す夜明けの風景</title>
     <defs>
-      <!-- 空：深いネイビーブルーから橙へ移り、地平の淡い金へ溶ける -->
+      <!-- 空：深いネイビーブルーから、太陽の金（#FFCB71 と同じ色相の流れ）へ移り、地平の淡い金へ溶ける。
+           地平付近の暖色は赤みの強い橙に寄せず、#FFCB71 の色相（約38°）のまま明るさだけを落とした色で組む -->
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#0b0e2a"/>
         <stop offset="0.3" stop-color="#181d45"/>
         <stop offset="0.52" stop-color="#1d2a52"/>
         <stop offset="0.68" stop-color="#26355e"/>
-        <stop offset="0.75" stop-color="#7a4a33"/>
-        <stop offset="0.82" stop-color="#b4632f"/>
-        <stop offset="0.88" stop-color="#e8741a"/>
+        <stop offset="0.75" stop-color="#71552a"/>
+        <stop offset="0.82" stop-color="#b27c2a"/>
+        <stop offset="0.88" stop-color="#ea9c1c"/>
         <stop offset="1" stop-color="#f6d9a0"/>
       </linearGradient>
       <!-- 地平のモヤの広がり：太陽の色 #FFCB71 を土台に、淡い金の霞として広がる。
@@ -400,15 +401,17 @@
            明るさをほぼ均一に保ち、丸い面としてシャープに立たせる。
            滲みは外周の細い帯だけに絞り、縁の最後の所でだけ不透明度を
            落として周りの金のモヤへ溶かす。ベタ塗りの円盤ではなく、
-           面の立つ円＋細い滲みの縁にする -->
+           面の立つ円＋細い滲みの縁にする。
+           縁の色も #FFCB71 と同じ色相のまま深めた色（#ffbe4d・#ffb029）
+           だけを使い、赤みの強い橙は混ぜない -->
       <radialGradient id="sun-disc" cx="0.5" cy="0.5" r="0.5">
         <stop offset="0" stop-color="#ffcb71" stop-opacity="1"/>
         <stop offset="0.55" stop-color="#ffcb71" stop-opacity="1"/>
         <stop offset="0.8" stop-color="#ffcb71" stop-opacity="1"/>
         <stop offset="0.88" stop-color="#ffcb71" stop-opacity="0.9"/>
-        <stop offset="0.94" stop-color="#fdb64f" stop-opacity="0.5"/>
-        <stop offset="0.98" stop-color="#f59e35" stop-opacity="0.16"/>
-        <stop offset="1" stop-color="#f59e35" stop-opacity="0"/>
+        <stop offset="0.94" stop-color="#ffbe4d" stop-opacity="0.5"/>
+        <stop offset="0.98" stop-color="#ffb029" stop-opacity="0.16"/>
+        <stop offset="1" stop-color="#ffb029" stop-opacity="0"/>
       </radialGradient>
       <!-- 月の滲む光 -->
       <radialGradient id="moon-glow" cx="0.5" cy="0.5" r="0.5">
@@ -455,7 +458,7 @@
       <ellipse cx="1150" cy="90" rx="300" ry="120" fill="#1b2748" opacity="0.55"/>
       <ellipse cx="760" cy="300" rx="420" ry="130" fill="#2e4066" opacity="0.38"/>
       <ellipse cx="180" cy="330" rx="300" ry="110" fill="#1d2a52" opacity="0.45"/>
-      <ellipse cx="1250" cy="330" rx="320" ry="120" fill="#b4632f" opacity="0.38"/>
+      <ellipse cx="1250" cy="330" rx="320" ry="120" fill="#b27c2a" opacity="0.38"/>
     </g>
 
     <!-- ぼかした光の粒：奥に漂う大きな星屑 -->
