@@ -377,41 +377,59 @@
   <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMin slice" role="img" aria-labelledby="scene-title">
     <title id="scene-title">星屑の漂うネイビーの空の下で、地平から柔らかい光が差す夜明けの風景</title>
     <defs>
-      <!-- 空：深いネイビーブルーから、太陽の金（#FFCB71 と同じ色相の流れ）へ移り、地平の淡い金へ溶ける。
-           地平付近の暖色は赤みの強い橙に寄せず、#FFCB71 の色相（約38°）のまま明るさだけを落とした色で組む -->
+      <!-- 空：土台は夜の空のまま。深いネイビーブルーから地平へ降りるにつれ
+           色は温まっていくが、この帯は画面の幅いっぱいに一様には染めない。
+           朝焼けの橙に染まるのは太陽の周りだけで、その染まりは太陽を中心に
+           置いたハロー側（下の #glow / #glow-wide）が担う。太陽から離れた
+           上の方の空と、横に遠い地平は、夜の藍のまま残る -->
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#0b0e2a"/>
         <stop offset="0.3" stop-color="#181d45"/>
         <stop offset="0.52" stop-color="#1d2a52"/>
         <stop offset="0.68" stop-color="#26355e"/>
-        <stop offset="0.75" stop-color="#71552a"/>
-        <stop offset="0.82" stop-color="#b27c2a"/>
-        <stop offset="0.88" stop-color="#ea9c1c"/>
-        <stop offset="1" stop-color="#f6d9a0"/>
+        <stop offset="0.75" stop-color="#232e56"/>
+        <stop offset="0.82" stop-color="#202a4e"/>
+        <stop offset="0.88" stop-color="#1e2749"/>
+        <stop offset="1" stop-color="#1c2344"/>
       </linearGradient>
-      <!-- 地平のモヤの広がり：太陽の色 #FFCB71 を土台に、淡い金の霞として広がる。
-           芯を隠さないよう、霞は薄く保つ -->
+      <!-- 地平のモヤの広がり（ハロー）：太陽はこの情景で唯一の光源。
+           染まりは太陽からの距離だけで決まる。中心は太陽の金 #FFCB71 のまま、
+           外へ向かうほど橙が深まっていく形にする。芯の近くは金、
+           中ほどから外側は彩度のある橙（#f28c1c〜#e07c1e）で空を染め、
+           一番外では不透明度を落として夜の藍へ切れ目なく戻す。
+           芯を隠さないよう、中心の濃さは今まで通り薄く保つ -->
       <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
         <stop offset="0" stop-color="#ffcb71" stop-opacity="0.34"/>
-        <stop offset="0.35" stop-color="#ffcb71" stop-opacity="0.2"/>
-        <stop offset="0.7" stop-color="#ffcb71" stop-opacity="0.08"/>
-        <stop offset="1" stop-color="#ffcb71" stop-opacity="0"/>
+        <stop offset="0.28" stop-color="#ffb54a" stop-opacity="0.40"/>
+        <stop offset="0.52" stop-color="#f28c1c" stop-opacity="0.70"/>
+        <stop offset="0.74" stop-color="#e07c1e" stop-opacity="0.55"/>
+        <stop offset="1" stop-color="#d96f10" stop-opacity="0"/>
+      </radialGradient>
+      <!-- ハローの外側に重ねる、もう一段広い橙の洗い。同じく太陽中心で、
+           距離とともに薄れて消える。光の届く範囲だけが朝焼けになり、
+           届かない上の空と遠い地平は夜のまま、という読み方を作るための層。
+           藍の地の上でも橙と読める濃さで置くが、輪郭としては見せず
+           染まりとしてだけ置く -->
+      <radialGradient id="glow-wide" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#f28c1c" stop-opacity="0.34"/>
+        <stop offset="0.5" stop-color="#e07c1e" stop-opacity="0.22"/>
+        <stop offset="1" stop-color="#e07c1e" stop-opacity="0"/>
       </radialGradient>
       <!-- 太陽：#FFCB71 を土台に組む。芯は半径の8割まで #FFCB71 の
            明るさをほぼ均一に保ち、丸い面としてシャープに立たせる。
            滲みは外周の細い帯だけに絞り、縁の最後の所でだけ不透明度を
            落として周りの金のモヤへ溶かす。ベタ塗りの円盤ではなく、
            面の立つ円＋細い滲みの縁にする。
-           縁の色も #FFCB71 と同じ色相のまま深めた色（#ffbe4d・#ffb029）
-           だけを使い、赤みの強い橙は混ぜない -->
+           縁の色は #FFCB71 から橙へ深めていき（#ffbe4d・#ff9a24）、
+           ハローの橙の染まりへ切れ目なくつなぐ -->
       <radialGradient id="sun-disc" cx="0.5" cy="0.5" r="0.5">
         <stop offset="0" stop-color="#ffcb71" stop-opacity="1"/>
         <stop offset="0.55" stop-color="#ffcb71" stop-opacity="1"/>
         <stop offset="0.8" stop-color="#ffcb71" stop-opacity="1"/>
         <stop offset="0.88" stop-color="#ffcb71" stop-opacity="0.9"/>
-        <stop offset="0.94" stop-color="#ffbe4d" stop-opacity="0.5"/>
-        <stop offset="0.98" stop-color="#ffb029" stop-opacity="0.16"/>
-        <stop offset="1" stop-color="#ffb029" stop-opacity="0"/>
+        <stop offset="0.94" stop-color="#ffab38" stop-opacity="0.5"/>
+        <stop offset="0.98" stop-color="#ff9a24" stop-opacity="0.16"/>
+        <stop offset="1" stop-color="#ff9a24" stop-opacity="0"/>
       </radialGradient>
       <!-- 月の滲む光 -->
       <radialGradient id="moon-glow" cx="0.5" cy="0.5" r="0.5">
@@ -1301,9 +1319,13 @@
     <circle id="moon-glow-circle" cx="505" cy="128" r="78" fill="url(#moon-glow)"/>
     <path id="moon-shape" filter="url(#blur-xs)" fill="#f5edd6" opacity="0.95" d="M 505.0,90.0 L 501.7,90.1 L 498.4,90.6 L 495.2,91.3 L 492.0,92.3 L 488.9,93.6 L 486.0,95.1 L 483.2,96.9 L 480.6,98.9 L 478.1,101.1 L 475.9,103.6 L 473.9,106.2 L 472.1,109.0 L 470.6,111.9 L 469.3,115.0 L 468.3,118.2 L 467.6,121.4 L 467.1,124.7 L 467.0,128.0 L 467.1,131.3 L 467.6,134.6 L 468.3,137.8 L 469.3,141.0 L 470.6,144.1 L 472.1,147.0 L 473.9,149.8 L 475.9,152.4 L 478.1,154.9 L 480.6,157.1 L 483.2,159.1 L 486.0,160.9 L 488.9,162.4 L 492.0,163.7 L 495.2,164.7 L 498.4,165.4 L 501.7,165.9 L 505.0,166.0 L 503.6,165.9 L 502.1,165.4 L 500.7,164.7 L 499.4,163.7 L 498.0,162.4 L 496.8,160.9 L 495.6,159.1 L 494.4,157.1 L 493.4,154.9 L 492.4,152.4 L 491.5,149.8 L 490.8,147.0 L 490.1,144.1 L 489.5,141.0 L 489.1,137.8 L 488.8,134.6 L 488.6,131.3 L 488.6,128.0 L 488.6,124.7 L 488.8,121.4 L 489.1,118.2 L 489.5,115.0 L 490.1,111.9 L 490.8,109.0 L 491.5,106.2 L 492.4,103.6 L 493.4,101.1 L 494.4,98.9 L 495.6,96.9 L 496.8,95.1 L 498.0,93.6 L 499.4,92.3 L 500.7,91.3 L 502.1,90.6 L 503.6,90.1 L 505.0,90.0 Z"/>
 
-    <!-- 地平のモヤ：淡い金の霞が広がる広がり。色は太陽本体と入れ替えた側。
+    <!-- 地平のモヤ：太陽を中心に、距離で薄れる2段の霞を重ねる。
+         広い方の洗い（#glow-wide）が「光の届く範囲」の染まりを作り、
+         内側のハロー（#glow）が中心の金から外へ向かって橙が深まる染まりを作る。
+         太陽に近い空だけが朝焼けの橙に染まり、離れるほど夜の藍へ戻る。
          モヤは空の側だけのものとして置く：地平より下へ広がる分は、
          この後に描く不透明な稜線に隠れて、見えるのは空の側だけになる -->
+    <ellipse id="sun-halo-wide" cx="905" cy="470" rx="830" ry="335" fill="url(#glow-wide)"/>
     <ellipse id="sun-halo" cx="905" cy="452" rx="600" ry="225" fill="url(#glow)"/>
 
     <!-- 太陽本体：#FFCB71 を芯に、半径の8割まで面として立ち、
