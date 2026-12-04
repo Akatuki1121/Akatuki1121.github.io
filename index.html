@@ -388,12 +388,20 @@
         <stop offset="0.88" stop-color="#e8741a"/>
         <stop offset="1" stop-color="#f6d9a0"/>
       </linearGradient>
-      <!-- 地平のモヤの広がり：太陽の色と入れ替え、周りは淡い金の霞として置く -->
+      <!-- 地平のモヤの広がり：太陽の色と入れ替え、周りは淡い金の霞として置く。
+           芯を隠さないよう、霞は薄く保つ -->
       <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stop-color="#fbeec4" stop-opacity="0.5"/>
-        <stop offset="0.35" stop-color="#f7dfa8" stop-opacity="0.34"/>
-        <stop offset="0.7" stop-color="#f7e3ae" stop-opacity="0.14"/>
+        <stop offset="0" stop-color="#fbeec4" stop-opacity="0.3"/>
+        <stop offset="0.35" stop-color="#f7dfa8" stop-opacity="0.2"/>
+        <stop offset="0.7" stop-color="#f7e3ae" stop-opacity="0.08"/>
         <stop offset="1" stop-color="#f7e3ae" stop-opacity="0"/>
+      </radialGradient>
+      <!-- 太陽の芯：入れ替えた配色のまま橙の円盤。中心ほど明るい橙にし、
+           縁で濃い橙へ落として、輪郭のある円として読ませる -->
+      <radialGradient id="sun-disc" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#f9c04e"/>
+        <stop offset="0.55" stop-color="#f39a26"/>
+        <stop offset="1" stop-color="#e07c1e"/>
       </radialGradient>
       <!-- 月の滲む光 -->
       <radialGradient id="moon-glow" cx="0.5" cy="0.5" r="0.5">
@@ -1287,14 +1295,15 @@
     <ellipse id="sun-halo" cx="905" cy="452" rx="600" ry="225" fill="url(#glow)"/>
 
     <!-- 太陽本体：色は周りのモヤと入れ替え、濃い橙を芯に持つ。
-         円盤として一点に固定せず、大きくぼかした楕円の光の塊として
-         地平の流れの中へ溶かし込む（位置をピン留めした見え方にしない） -->
-    <ellipse id="sun-core" cx="905" cy="478" rx="170" ry="68" fill="#e07c1e" opacity="0.85" filter="url(#blur-lg)"/>
+         芯はぼかさず、輪郭のある明るい円盤として立てる（モヤへ溶かさない）。
+         置き場所は地平の光源のまま変えず、月の光る向きや全体の光の連動は
+         今まで通りこの位置を基準にする -->
+    <circle id="sun-core" cx="905" cy="470" r="60" fill="url(#sun-disc)"/>
 
     <!-- 地平際の雲：太陽の側は橙、周りは淡い金。芯と周囲の配分を入れ替えた形 -->
     <g filter="url(#blur-lg)">
       <ellipse cx="330" cy="492" rx="330" ry="42" fill="#f7dfa8" opacity="0.48"/>
-      <ellipse cx="905" cy="478" rx="380" ry="46" fill="#f0942a" opacity="0.5"/>
+      <ellipse cx="905" cy="478" rx="380" ry="46" fill="#f0942a" opacity="0.34"/>
       <ellipse cx="1300" cy="496" rx="320" ry="40" fill="#f2cf9a" opacity="0.44"/>
     </g>
 
