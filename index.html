@@ -396,17 +396,19 @@
         <stop offset="0.7" stop-color="#ffcb71" stop-opacity="0.08"/>
         <stop offset="1" stop-color="#ffcb71" stop-opacity="0"/>
       </radialGradient>
-      <!-- 太陽：#FFCB71 を土台に組む。中心がいちばん明るく丸く立ち、
-           縁へ向かって色が深まりながら不透明度が落ち、輪郭を持たずに
-           周りの金のモヤへ溶けていく。硬い円盤でも形の無い滲みでもなく、
-           中心の丸さで太陽と読める柔らかさにする -->
+      <!-- 太陽：#FFCB71 を土台に組む。芯は半径の8割まで #FFCB71 の
+           明るさをほぼ均一に保ち、丸い面としてシャープに立たせる。
+           滲みは外周の細い帯だけに絞り、縁の最後の所でだけ不透明度を
+           落として周りの金のモヤへ溶かす。ベタ塗りの円盤ではなく、
+           面の立つ円＋細い滲みの縁にする -->
       <radialGradient id="sun-disc" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stop-color="#ffedbe" stop-opacity="1"/>
-        <stop offset="0.34" stop-color="#ffcb71" stop-opacity="1"/>
-        <stop offset="0.6" stop-color="#fdb64f" stop-opacity="0.96"/>
-        <stop offset="0.78" stop-color="#f59e35" stop-opacity="0.66"/>
-        <stop offset="0.9" stop-color="#ee8f22" stop-opacity="0.3"/>
-        <stop offset="1" stop-color="#ee8f22" stop-opacity="0"/>
+        <stop offset="0" stop-color="#ffcb71" stop-opacity="1"/>
+        <stop offset="0.55" stop-color="#ffcb71" stop-opacity="1"/>
+        <stop offset="0.8" stop-color="#ffcb71" stop-opacity="1"/>
+        <stop offset="0.88" stop-color="#ffcb71" stop-opacity="0.9"/>
+        <stop offset="0.94" stop-color="#fdb64f" stop-opacity="0.5"/>
+        <stop offset="0.98" stop-color="#f59e35" stop-opacity="0.16"/>
+        <stop offset="1" stop-color="#f59e35" stop-opacity="0"/>
       </radialGradient>
       <!-- 月の滲む光 -->
       <radialGradient id="moon-glow" cx="0.5" cy="0.5" r="0.5">
@@ -1299,9 +1301,8 @@
     <!-- 地平のモヤ：淡い金の霞が広がる広がり。色は太陽本体と入れ替えた側 -->
     <ellipse id="sun-halo" cx="905" cy="452" rx="600" ry="225" fill="url(#glow)"/>
 
-    <!-- 太陽本体：#FFCB71 を芯に、中心が明るく丸く立ち、縁は輪郭を持たず
-         光が滲んで周りのモヤへ溶けていく形。円を大きめに取り、
-         明るい芯の外側を滲みの帯として使う。
+    <!-- 太陽本体：#FFCB71 を芯に、半径の8割まで面として立ち、
+         滲みは外周の細い帯だけに留め、縁の最後でモヤへ溶かす形。
          置き場所は地平の光源のまま変えず、月の光る向きや全体の光の連動は
          今まで通りこの位置を基準にする -->
     <circle id="sun-core" cx="905" cy="470" r="88" fill="url(#sun-disc)"/>
