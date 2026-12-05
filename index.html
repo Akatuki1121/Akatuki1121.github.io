@@ -377,11 +377,10 @@
   <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMin slice" role="img" aria-labelledby="scene-title">
     <title id="scene-title">星屑の漂うネイビーの空の下で、地平から柔らかい光が差す夜明けの風景</title>
     <defs>
-      <!-- 空：土台は夜の空のまま。深いネイビーブルーから地平へ降りるにつれ
-           色は温まっていくが、この帯は画面の幅いっぱいに一様には染めない。
-           朝焼けの橙に染まるのは太陽の周りだけで、その染まりは太陽を中心に
-           置いたハロー側（下の #glow / #glow-wide）が担う。太陽から離れた
-           上の方の空と、横に遠い地平は、夜の藍のまま残る -->
+      <!-- 空：土台は夜の空のまま。朝焼けの橙は、この土台の上に重ねる
+           高さで決まる帯（下の #dawn-band）が担う。帯は地平からの高さで
+           だけ決まり、上端は紫を経て藍へ薄れきって消えるため、上の空は
+           星の残る夜の藍のままになる -->
       <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#0b0e2a"/>
         <stop offset="0.3" stop-color="#181d45"/>
@@ -392,29 +391,46 @@
         <stop offset="0.88" stop-color="#1e2749"/>
         <stop offset="1" stop-color="#1c2344"/>
       </linearGradient>
-      <!-- 地平のモヤの広がり（ハロー）：太陽はこの情景で唯一の光源。
-           染まりは太陽からの距離だけで決まる。中心は太陽の金 #FFCB71 のまま、
-           外へ向かうほど橙が深まっていく形にする。芯の近くは金、
-           中ほどから外側は彩度のある橙（#f28c1c〜#e07c1e）で空を染め、
-           一番外では不透明度を落として夜の藍へ切れ目なく戻す。
-           芯を隠さないよう、中心の濃さは今まで通り薄く保つ -->
-      <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stop-color="#ffcb71" stop-opacity="0.34"/>
-        <stop offset="0.28" stop-color="#ffb54a" stop-opacity="0.40"/>
-        <stop offset="0.52" stop-color="#f28c1c" stop-opacity="0.70"/>
-        <stop offset="0.74" stop-color="#e07c1e" stop-opacity="0.55"/>
-        <stop offset="1" stop-color="#d96f10" stop-opacity="0"/>
-      </radialGradient>
-      <!-- ハローの外側に重ねる、もう一段広い橙の洗い。同じく太陽中心で、
-           距離とともに薄れて消える。光の届く範囲だけが朝焼けになり、
-           届かない上の空と遠い地平は夜のまま、という読み方を作るための層。
-           藍の地の上でも橙と読める濃さで置くが、輪郭としては見せず
-           染まりとしてだけ置く -->
-      <radialGradient id="glow-wide" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stop-color="#f28c1c" stop-opacity="0.34"/>
-        <stop offset="0.5" stop-color="#e07c1e" stop-opacity="0.22"/>
-        <stop offset="1" stop-color="#e07c1e" stop-opacity="0"/>
-      </radialGradient>
+      <!-- 朝焼けの帯：橙は楕円の面では置かず、高さだけで決まる地平の帯にする。
+           縦方向の形はそのまま：地平に近いほど橙が濃く、上へ行くほど紫を
+           経て夜の藍へ薄れ、月の高さ（月の下端は y=166）に届く前に消えきる。
+           消え際は不透明度を0まで落とし切るので、帯の上端が線として
+           読める縁は残らない -->
+      <linearGradient id="dawn-band" gradientUnits="userSpaceOnUse" x1="0" y1="170" x2="0" y2="545">
+        <stop offset="0" stop-color="#e07c1e" stop-opacity="0"/>
+        <stop offset="0.16" stop-color="#51406b" stop-opacity="0.10"/>
+        <stop offset="0.34" stop-color="#5b4470" stop-opacity="0.30"/>
+        <stop offset="0.50" stop-color="#8a4a38" stop-opacity="0.46"/>
+        <stop offset="0.65" stop-color="#c65f1d" stop-opacity="0.62"/>
+        <stop offset="0.78" stop-color="#e07c1e" stop-opacity="0.78"/>
+        <stop offset="0.89" stop-color="#f28c1c" stop-opacity="0.82"/>
+        <stop offset="1" stop-color="#d96f10" stop-opacity="0.85"/>
+      </linearGradient>
+      <!-- 横方向の効き方：太陽のある右側は上の帯の橙をそのまま残し、
+           左へ行くほど橙を落として、左端では不透明度が0に薄れきり
+           夜の藍がほぼそのまま残るようにする。縦の消え際と同じく、
+           落ち方は一段で切らず多数のストップで滑らかに薄れさせるので、
+           境目の線や楕円の縁は読めない。太陽の芯付近では
+           ほぼ1に届き、そこから右端までは1のまま保つ。
+           広い幅で太陽が右へ移る時は、スクリプトがこの勾配全体を
+           同じ分だけ右へずらすので、太陽との関係は変わらない -->
+      <linearGradient id="dawn-fade-x" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1440" y2="0">
+        <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="0.05" stop-color="#ffffff" stop-opacity="0.01"/>
+        <stop offset="0.14" stop-color="#ffffff" stop-opacity="0.04"/>
+        <stop offset="0.24" stop-color="#ffffff" stop-opacity="0.11"/>
+        <stop offset="0.32" stop-color="#ffffff" stop-opacity="0.24"/>
+        <stop offset="0.39" stop-color="#ffffff" stop-opacity="0.42"/>
+        <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.62"/>
+        <stop offset="0.50" stop-color="#ffffff" stop-opacity="0.79"/>
+        <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.91"/>
+        <stop offset="0.61" stop-color="#ffffff" stop-opacity="0.98"/>
+        <stop offset="0.67" stop-color="#ffffff" stop-opacity="1"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="1"/>
+      </linearGradient>
+      <mask id="dawn-mask-x" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1440" height="620">
+        <rect x="0" y="0" width="1440" height="620" fill="url(#dawn-fade-x)"/>
+      </mask>
       <!-- 太陽：#FFCB71 を土台に組む。芯は半径の8割まで #FFCB71 の
            明るさをほぼ均一に保ち、丸い面としてシャープに立たせる。
            滲みは外周の細い帯だけに絞り、縁の最後の所でだけ不透明度を
@@ -1319,19 +1335,19 @@
     <circle id="moon-glow-circle" cx="505" cy="128" r="78" fill="url(#moon-glow)"/>
     <path id="moon-shape" filter="url(#blur-xs)" fill="#f5edd6" opacity="0.95" d="M 505.0,90.0 L 501.7,90.1 L 498.4,90.6 L 495.2,91.3 L 492.0,92.3 L 488.9,93.6 L 486.0,95.1 L 483.2,96.9 L 480.6,98.9 L 478.1,101.1 L 475.9,103.6 L 473.9,106.2 L 472.1,109.0 L 470.6,111.9 L 469.3,115.0 L 468.3,118.2 L 467.6,121.4 L 467.1,124.7 L 467.0,128.0 L 467.1,131.3 L 467.6,134.6 L 468.3,137.8 L 469.3,141.0 L 470.6,144.1 L 472.1,147.0 L 473.9,149.8 L 475.9,152.4 L 478.1,154.9 L 480.6,157.1 L 483.2,159.1 L 486.0,160.9 L 488.9,162.4 L 492.0,163.7 L 495.2,164.7 L 498.4,165.4 L 501.7,165.9 L 505.0,166.0 L 503.6,165.9 L 502.1,165.4 L 500.7,164.7 L 499.4,163.7 L 498.0,162.4 L 496.8,160.9 L 495.6,159.1 L 494.4,157.1 L 493.4,154.9 L 492.4,152.4 L 491.5,149.8 L 490.8,147.0 L 490.1,144.1 L 489.5,141.0 L 489.1,137.8 L 488.8,134.6 L 488.6,131.3 L 488.6,128.0 L 488.6,124.7 L 488.8,121.4 L 489.1,118.2 L 489.5,115.0 L 490.1,111.9 L 490.8,109.0 L 491.5,106.2 L 492.4,103.6 L 493.4,101.1 L 494.4,98.9 L 495.6,96.9 L 496.8,95.1 L 498.0,93.6 L 499.4,92.3 L 500.7,91.3 L 502.1,90.6 L 503.6,90.1 L 505.0,90.0 Z"/>
 
-    <!-- 地平のモヤ：太陽を中心に、距離で薄れる2段の霞を重ねる。
-         広い方の洗い（#glow-wide）が「光の届く範囲」の染まりを作り、
-         内側のハロー（#glow）が中心の金から外へ向かって橙が深まる染まりを作る。
-         太陽に近い空だけが朝焼けの橙に染まり、離れるほど夜の藍へ戻る。
-         モヤは空の側だけのものとして置く：地平より下へ広がる分は、
+    <!-- 朝焼けの帯：高さだけで決まる帯を幅いっぱいに敷くが、横方向は
+         マスク（#dawn-mask-x）で効き方を変える。右側は橙をそのまま残し、
+         左へ行くほど薄れて左端では消えきるため、左側は夜の藍が残る。
+         横方向も薄れきって消える形なので、境目や縁は線として読めない。
+         帯は空の側だけのものとして置く：地平より下へ続く分は、
          この後に描く不透明な稜線に隠れて、見えるのは空の側だけになる -->
-    <ellipse id="sun-halo-wide" cx="905" cy="470" rx="830" ry="335" fill="url(#glow-wide)"/>
-    <ellipse id="sun-halo" cx="905" cy="452" rx="600" ry="225" fill="url(#glow)"/>
+    <rect id="dawn-band-rect" x="0" y="0" width="1440" height="620" fill="url(#dawn-band)" mask="url(#dawn-mask-x)"/>
 
     <!-- 太陽本体：#FFCB71 を芯に、半径の8割まで面として立ち、
          滲みは外周の細い帯だけに留め、縁の最後でモヤへ溶かす形。
-         置き場所は地平の光源のまま変えず、月の光る向きや全体の光の連動は
-         今まで通りこの位置を基準にする -->
+         横位置は下のスクリプトが画面幅で決める：狭い幅では cx=905 のまま、
+         広い幅では画角の右寄りへ移す。月の光る向きや全体の光の連動は、
+         移した後のこの位置を基準に保たれる -->
     <circle id="sun-core" cx="905" cy="470" r="88" fill="url(#sun-disc)"/>
 
     <!-- 遠の稜線：輪郭のある風景として描く。太陽はこの線の向こう側にあり、
@@ -1342,7 +1358,7 @@
     <path filter="url(#blur-xs)" fill="#232f52" opacity="0.97"
       d="M-20,474 C150,448 310,464 500,448 C660,435 780,448 870,474 C930,490 1010,484 1140,466 C1260,450 1360,458 1460,446 L1460,620 L-20,620 Z"/>
     <!-- 近の稜線：手前の丘として、輪郭をはっきり持たせて不透明に置く。
-         太陽のモヤ（ハロー）は空の側だけに残り、地平より下へは稜線が受け止める -->
+         朝焼けの帯は空の側だけに残り、地平より下へは稜線が受け止める -->
     <path fill="#171d3d" opacity="1"
       d="M-20,530 C180,508 380,524 620,512 C840,502 1040,522 1220,510 C1330,503 1400,512 1460,506 L1460,620 L-20,620 Z"/>
 
@@ -1672,9 +1688,41 @@
   // 月齢は新月（2000-01-06 18:14 UTC）を起点に、朔望月29.530588853日で割った余り。
   var moonShape = document.getElementById('moon-shape');
   var moonGlowCircle = document.getElementById('moon-glow-circle');
+  var sunCore = document.getElementById('sun-core');
+  var dawnFadeX = document.getElementById('dawn-fade-x');
+  var sceneBox = document.querySelector('.scene');
   var MCX = 505, MCY = 128, MR = 38;
   // 太陽は地平の流れの中に置く光源。位置は固定せず、月の光る向きの基準としてだけ使う
   var SUNX = 905, SUNY0 = 486;
+  // 画面幅で月と太陽の間隔を変える。狭い幅（スマホ）では今の位置（月505・太陽905）のまま。
+  // 広い幅（PC）では、SVGの見えている画角（sliceで切り取られた範囲）の左寄り・右寄りに
+  // 置き直して、左右の距離をさらに離す。画角から割り出すので、幅が変わっても
+  // 月と太陽が画角の外へ出たり、中央へ寄ってしまったりしない。
+  // 太陽が動いた分だけ、橙の帯の横方向の薄れ（#dawn-fade-x）とページ全体の
+  // 光の横位置（--sun-x）も同じだけずらし、帯の形と光の連動をそのまま保つ。
+  // 月の光る向きは下の drawMoon が新しい SUNX・MCX から割り出すので、
+  // 離した後も光る側は太陽の方を向き続ける
+  function layoutPositions(){
+    if (window.innerWidth > 640 && sceneBox && sceneBox.clientWidth && sceneBox.clientHeight){
+      var scale = Math.max(sceneBox.clientWidth / 1440, sceneBox.clientHeight / 620);
+      var vw = sceneBox.clientWidth / scale;  // 見えている画角の幅（viewBox単位）
+      var left = (1440 - vw) / 2;              // xMid の中央寄せで切り取られる左端
+      MCX = left + vw * 0.13;
+      SUNX = left + vw * 0.85;
+      document.documentElement.style.setProperty('--sun-x', '85%');
+    } else {
+      MCX = 505;
+      SUNX = 905;
+      document.documentElement.style.setProperty('--sun-x', '62.8%');
+    }
+    if (sunCore) sunCore.setAttribute('cx', SUNX.toFixed(1));
+    if (dawnFadeX){
+      var delta = SUNX - 905;
+      dawnFadeX.setAttribute('x1', delta.toFixed(1));
+      dawnFadeX.setAttribute('x2', (1440 + delta).toFixed(1));
+    }
+  }
+  layoutPositions();
   var synodic = 29.530588853;
   var moonAge = ((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % synodic;
   if (moonAge < 0) moonAge += synodic;
@@ -1783,6 +1831,8 @@
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function clamp01(v){ return v < 0 ? 0 : (v > 1 ? 1 : v); }
   function applyLight(){
+    // 幅が変わっていたら、月と太陽の置き直しもここで合わせ直す
+    layoutPositions();
     var vh = window.innerHeight || 800;
     var max = Math.max(1, (document.body.scrollHeight || 1) - vh);
     var sc = window.scrollY || window.pageYOffset || 0;
