@@ -1345,10 +1345,11 @@
 
     <!-- 太陽本体：#FFCB71 を芯に、半径の8割まで面として立ち、
          滲みは外周の細い帯だけに留め、縁の最後でモヤへ溶かす形。
-         横位置は下のスクリプトが画面幅で決める：狭い幅では cx=905 のまま、
-         広い幅では画角の右寄りへ移す。月の光る向きや全体の光の連動は、
-         移した後のこの位置を基準に保たれる -->
-    <circle id="sun-core" cx="905" cy="470" r="88" fill="url(#sun-disc)"/>
+         横位置（cx）はここには置かない：下のスクリプトの SUN_DEFAULT_X を正として、
+         起動時にスクリプトが画面幅から決めて必ず設定する（狭い幅では定位置、
+         広い幅では画角の右寄りへ移す）。月の光る向きや全体の光の連動は、
+         設定されたこの位置を基準に保たれる -->
+    <circle id="sun-core" cy="470" r="88" fill="url(#sun-disc)"/>
 
     <!-- 遠の稜線：輪郭のある風景として描く。太陽はこの線の向こう側にあり、
          線より下は稜線に自然に隠れる。ぼかしはごく弱く留め、半透明にもしない
@@ -1691,10 +1692,41 @@
   var sunCore = document.getElementById('sun-core');
   var dawnFadeX = document.getElementById('dawn-fade-x');
   var sceneBox = document.querySelector('.scene');
-  var MCX = 505, MCY = 128, MR = 38;
+  // ---- 意味のある数字の置き場：関数の中に直接書かず、ここに名前を付けて寄せる ----
+  // 情景の画角（viewBox）の大きさと、狭い幅での月・太陽の定位置。
+  // 太陽の横位置は SUN_DEFAULT_X が正で、SVG側の #sun-core には cx を置かない。
+  // 起動時に layoutPositions が必ずここから設定するので、手で揃える箇所は無い
+  var VIEW_W = 1440, VIEW_H = 620;
+  var MOON_DEFAULT_X = 505, SUN_DEFAULT_X = 905;
+  // 広い幅（PC）で月と太陽を画角の端寄りへ置き直す境目の幅と、左端からの割合
+  var WIDE_MIN_WIDTH = 640;
+  var MOON_WIDE_FRAC = 0.13, SUN_WIDE_FRAC = 0.85;
+  // 月の滲み：太陽側へ寄せる量と、濃さの係数（満ち欠け ill に対して下限＋幅）
+  var MOON_GLOW_SHIFT = 14;
+  var MOON_GLOW_OP_MIN = 0.35, MOON_GLOW_OP_RANGE = 0.65;
+  // 星屑の密度：幕の面積をこの基準面積で割り、広げ方はこの上限まで
+  var STAR_DENSITY_BASE_AREA = 810000, STAR_DENSITY_MAX_SCALE = 2.4;
+  // 星屑の大きさの配分：乱数がこの割合までは小さい粒、次までは中くらいの粒、
+  // 残りが暈を持つ明るい星。各段の大きさは 基準＋幅×乱数 で決める
+  var STAR_SMALL_UNTIL = 0.72, STAR_MID_UNTIL = 0.93;
+  var STAR_SMALL_BASE = 1.1, STAR_SMALL_SPREAD = 1.0;
+  var STAR_MID_BASE = 1.9, STAR_MID_SPREAD = 0.9;
+  var STAR_BIG_BASE = 2.7, STAR_BIG_SPREAD = 0.9;
+  var STAR_WORKS_SIZE_UP = 0.55;  // 作品の幕の星を一段だけ大きくする分
+  // 星屑の明るさ：基準と幅、fadein の下限と幅、作品の幕での持ち上げ分
+  var STAR_OP_BASE = 0.58, STAR_OP_SPREAD = 0.42;
+  var STAR_FADEIN_BASE = 0.12, STAR_FADEIN_RANGE = 0.88;
+  var STAR_WORKS_OP_UP = 0.27;
+  // 流星：流れる距離と落ちる角度、流れる時間、次の1つまでの間隔、最初の1つまでの待ち
+  var METEOR_DIST_BASE = 170, METEOR_DIST_SPREAD = 230;
+  var METEOR_FALL_BASE = 15, METEOR_FALL_SPREAD = 11;
+  var METEOR_DURATION_BASE = 4600, METEOR_DURATION_SPREAD = 2200;
+  var METEOR_INTERVAL_BASE = 8000, METEOR_INTERVAL_SPREAD = 13000;
+  var METEOR_FIRST_BASE = 2600, METEOR_FIRST_SPREAD = 2500;
+  var MCX = MOON_DEFAULT_X, MCY = 128, MR = 38;
   // 太陽は地平の流れの中に置く光源。位置は固定せず、月の光る向きの基準としてだけ使う
-  var SUNX = 905, SUNY0 = 486;
-  // 画面幅で月と太陽の間隔を変える。狭い幅（スマホ）では今の位置（月505・太陽905）のまま。
+  var SUNX = SUN_DEFAULT_X, SUNY0 = 486;
+  // 画面幅で月と太陽の間隔を変える。狭い幅（スマホ）では定位置（MOON_DEFAULT_X・SUN_DEFAULT_X）のまま。
   // 広い幅（PC）では、SVGの見えている画角（sliceで切り取られた範囲）の左寄り・右寄りに
   // 置き直して、左右の距離をさらに離す。画角から割り出すので、幅が変わっても
   // 月と太陽が画角の外へ出たり、中央へ寄ってしまったりしない。
@@ -1703,23 +1735,23 @@
   // 月の光る向きは下の drawMoon が新しい SUNX・MCX から割り出すので、
   // 離した後も光る側は太陽の方を向き続ける
   function layoutPositions(){
-    if (window.innerWidth > 640 && sceneBox && sceneBox.clientWidth && sceneBox.clientHeight){
-      var scale = Math.max(sceneBox.clientWidth / 1440, sceneBox.clientHeight / 620);
+    if (window.innerWidth > WIDE_MIN_WIDTH && sceneBox && sceneBox.clientWidth && sceneBox.clientHeight){
+      var scale = Math.max(sceneBox.clientWidth / VIEW_W, sceneBox.clientHeight / VIEW_H);
       var vw = sceneBox.clientWidth / scale;  // 見えている画角の幅（viewBox単位）
-      var left = (1440 - vw) / 2;              // xMid の中央寄せで切り取られる左端
-      MCX = left + vw * 0.13;
-      SUNX = left + vw * 0.85;
+      var left = (VIEW_W - vw) / 2;              // xMid の中央寄せで切り取られる左端
+      MCX = left + vw * MOON_WIDE_FRAC;
+      SUNX = left + vw * SUN_WIDE_FRAC;
       document.documentElement.style.setProperty('--sun-x', '85%');
     } else {
-      MCX = 505;
-      SUNX = 905;
+      MCX = MOON_DEFAULT_X;
+      SUNX = SUN_DEFAULT_X;
       document.documentElement.style.setProperty('--sun-x', '62.8%');
     }
     if (sunCore) sunCore.setAttribute('cx', SUNX.toFixed(1));
     if (dawnFadeX){
-      var delta = SUNX - 905;
+      var delta = SUNX - SUN_DEFAULT_X;
       dawnFadeX.setAttribute('x1', delta.toFixed(1));
-      dawnFadeX.setAttribute('x2', (1440 + delta).toFixed(1));
+      dawnFadeX.setAttribute('x2', (VIEW_W + delta).toFixed(1));
     }
   }
   layoutPositions();
@@ -1750,10 +1782,10 @@
     moonShape.setAttribute('d', 'M ' + pts.join(' L ') + ' Z');
     if (moonGlowCircle){
       var ill = (1 - Math.cos(2 * Math.PI * moonFrac)) / 2;
-      moonGlowCircle.style.opacity = (0.35 + 0.65 * ill).toFixed(2);
+      moonGlowCircle.style.opacity = (MOON_GLOW_OP_MIN + MOON_GLOW_OP_RANGE * ill).toFixed(2);
       // 滲みも太陽側へ少し寄せる（光は出どころ側から届く）
-      moonGlowCircle.setAttribute('cx', (MCX + ux * 14).toFixed(1));
-      moonGlowCircle.setAttribute('cy', (MCY + uy * 14).toFixed(1));
+      moonGlowCircle.setAttribute('cx', (MCX + ux * MOON_GLOW_SHIFT).toFixed(1));
+      moonGlowCircle.setAttribute('cy', (MCY + uy * MOON_GLOW_SHIFT).toFixed(1));
     }
   }
   drawMoon(SUNY0);
@@ -1770,7 +1802,7 @@
     // 密度は幕の面積に連動させる。数を固定すると、スマホのように幕が縦に長い
     // 画面では1画面あたりの粒が薄くなり、星が無いように見える
     if (bw && bh){
-      var scale = Math.min(2.4, Math.max(1, (bw * bh) / 810000));
+      var scale = Math.min(STAR_DENSITY_MAX_SCALE, Math.max(1, (bw * bh) / STAR_DENSITY_BASE_AREA));
       n = Math.round(n * scale);
     }
     for (var i = 0; i < n; i++){
@@ -1780,20 +1812,20 @@
       // 暈を持つ明るい星にして、明るさの大小で奥行きを出す。
       // 1.6px以下が大半だった以前の配分では、実機で粒が潰れて見えなかった
       var r = rnd(), size;
-      if (r < 0.72){ size = 1.1 + rnd() * 1.0; }
-      else if (r < 0.93){ size = 1.9 + rnd() * 0.9; }
-      else { size = 2.7 + rnd() * 0.9; s.className = 'b'; }
+      if (r < STAR_SMALL_UNTIL){ size = STAR_SMALL_BASE + rnd() * STAR_SMALL_SPREAD; }
+      else if (r < STAR_MID_UNTIL){ size = STAR_MID_BASE + rnd() * STAR_MID_SPREAD; }
+      else { size = STAR_BIG_BASE + rnd() * STAR_BIG_SPREAD; s.className = 'b'; }
       // 作品の幕の星は一段だけ大きくする。細かさは保ったまま、粒として読める大きさへ
-      if (isWorks){ size += 0.55; }
+      if (isWorks){ size += STAR_WORKS_SIZE_UP; }
       s.style.left = (xf * 100) + '%';
       s.style.top = (y * 100) + '%';
       s.style.width = size + 'px';
       s.style.height = size + 'px';
       // 明るさの係数：fade は下へ行くほど薄く、fadein は下へ行くほど現れる
-      var grad = fadein ? (0.12 + 0.88 * y) : (1 - fade * y);
-      var baseOp = Math.max(0, (0.58 + rnd() * 0.42) * grad);
+      var grad = fadein ? (STAR_FADEIN_BASE + STAR_FADEIN_RANGE * y) : (1 - fade * y);
+      var baseOp = Math.max(0, (STAR_OP_BASE + rnd() * STAR_OP_SPREAD) * grad);
       // 作品の幕では明るさの下限を持ち上げる（夜の幕なので星が主役の場所）
-      if (isWorks){ baseOp = Math.min(1, baseOp + 0.27); }
+      if (isWorks){ baseOp = Math.min(1, baseOp + STAR_WORKS_OP_UP); }
       // 星は全部静止させる：位置も明るさも置いたまま固定し、
       // スクロールでも動かさない（瞬かせない・漂わせない・寄せない）
       s.style.opacity = baseOp.toFixed(2);
@@ -1875,24 +1907,24 @@
       m.style.left = (sx - 120) + 'px'; // 頭の粒が始点に来るように
       m.style.top = sy + 'px';
       box.appendChild(m);
-      var dist = 170 + rnd() * 230;
-      var fall = 15 + rnd() * 11;
+      var dist = METEOR_DIST_BASE + rnd() * METEOR_DIST_SPREAD;
+      var fall = METEOR_FALL_BASE + rnd() * METEOR_FALL_SPREAD;
       var theta = rnd() < 0.5 ? fall : 180 - fall;
       var anim = m.animate([
         { transform: 'rotate(' + theta + 'deg) translateX(0px)', opacity: 0 },
         { transform: 'rotate(' + theta + 'deg) translateX(' + (dist * .22) + 'px)', opacity: 0.9, offset: 0.18 },
         { transform: 'rotate(' + theta + 'deg) translateX(' + (dist * .74) + 'px)', opacity: 0.9, offset: 0.72 },
         { transform: 'rotate(' + theta + 'deg) translateX(' + dist + 'px)', opacity: 0 }
-      ], { duration: 4600 + rnd() * 2200, easing: 'ease-in-out' });
+      ], { duration: METEOR_DURATION_BASE + rnd() * METEOR_DURATION_SPREAD, easing: 'ease-in-out' });
       anim.onfinish = function(){ m.remove(); };
     };
     var scheduleMeteor = function(){
       window.setTimeout(function(){
         spawnMeteor();
         scheduleMeteor();
-      }, 8000 + rnd() * 13000);
+      }, METEOR_INTERVAL_BASE + rnd() * METEOR_INTERVAL_SPREAD);
     };
-    window.setTimeout(function(){ spawnMeteor(); scheduleMeteor(); }, 2600 + rnd() * 2500);
+    window.setTimeout(function(){ spawnMeteor(); scheduleMeteor(); }, METEOR_FIRST_BASE + rnd() * METEOR_FIRST_SPREAD);
   }
 
   // イラストの画面：遷移ではなく画面全体の切り替え。URLは変えず、
