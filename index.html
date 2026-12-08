@@ -374,8 +374,9 @@
 <!-- 夜明けの情景：試作3号のSVG（硬い輪郭を持たず、光の滲みと星屑で描く） -->
 <header class="hero" id="top">
   <figure class="scene" aria-label="夜明けの風景のイラスト">
-  <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMin slice" role="img" aria-labelledby="scene-title">
-    <title id="scene-title">星屑の漂うネイビーの空の下で、地平から柔らかい光が差す夜明けの風景</title>
+  <!-- 読み上げ用の説明は aria-label で持つ。SVG内に title 要素を置くと、
+       カーソルを置いた時にブラウザのツールチップとして出てしまうため置かない -->
+  <svg viewBox="0 0 1440 620" preserveAspectRatio="xMidYMin slice" role="img" aria-label="星屑の漂うネイビーの空の下で、地平から柔らかい光が差す夜明けの風景">
     <defs>
       <!-- 空：土台は夜の空のまま。朝焼けの橙は、この土台の上に重ねる
            高さで決まる帯（下の #dawn-band）が担う。帯は地平からの高さで
@@ -1333,6 +1334,11 @@
 
     <!-- 月：三日月で固定せず、その日の月齢に合わせた満ち欠けを描く。初期値は2026-12-04の月齢（約24.3日、下弦を過ぎた欠け際）で、開いた日にスクリプトが今日の形へ差し替える -->
     <circle id="moon-glow-circle" cx="505" cy="128" r="78" fill="url(#moon-glow)"/>
+    <!-- 月の身体：光る形の下に円盤全体を覆う不透明な円を置く。月は実物の
+         身体なので、影の部分でも後ろの星を隠す。色はその高さの空の藍に
+         合わせ、円盤の縁が線として強く読めないようにする。中心は下の
+         スクリプトが月の中心（MCX・MCY）に合わせて動かす -->
+    <circle id="moon-body" cx="505" cy="128" r="38" fill="#141a3e"/>
     <path id="moon-shape" filter="url(#blur-xs)" fill="#f5edd6" opacity="0.95" d="M 505.0,90.0 L 501.7,90.1 L 498.4,90.6 L 495.2,91.3 L 492.0,92.3 L 488.9,93.6 L 486.0,95.1 L 483.2,96.9 L 480.6,98.9 L 478.1,101.1 L 475.9,103.6 L 473.9,106.2 L 472.1,109.0 L 470.6,111.9 L 469.3,115.0 L 468.3,118.2 L 467.6,121.4 L 467.1,124.7 L 467.0,128.0 L 467.1,131.3 L 467.6,134.6 L 468.3,137.8 L 469.3,141.0 L 470.6,144.1 L 472.1,147.0 L 473.9,149.8 L 475.9,152.4 L 478.1,154.9 L 480.6,157.1 L 483.2,159.1 L 486.0,160.9 L 488.9,162.4 L 492.0,163.7 L 495.2,164.7 L 498.4,165.4 L 501.7,165.9 L 505.0,166.0 L 503.6,165.9 L 502.1,165.4 L 500.7,164.7 L 499.4,163.7 L 498.0,162.4 L 496.8,160.9 L 495.6,159.1 L 494.4,157.1 L 493.4,154.9 L 492.4,152.4 L 491.5,149.8 L 490.8,147.0 L 490.1,144.1 L 489.5,141.0 L 489.1,137.8 L 488.8,134.6 L 488.6,131.3 L 488.6,128.0 L 488.6,124.7 L 488.8,121.4 L 489.1,118.2 L 489.5,115.0 L 490.1,111.9 L 490.8,109.0 L 491.5,106.2 L 492.4,103.6 L 493.4,101.1 L 494.4,98.9 L 495.6,96.9 L 496.8,95.1 L 498.0,93.6 L 499.4,92.3 L 500.7,91.3 L 502.1,90.6 L 503.6,90.1 L 505.0,90.0 Z"/>
 
     <!-- 朝焼けの帯：高さだけで決まる帯を幅いっぱいに敷くが、横方向は
@@ -1688,6 +1694,7 @@
   // 太陽（地平の光源）→月への向きを軸に描くので、光る側は常に出どころの方を向く。
   // 月齢は新月（2000-01-06 18:14 UTC）を起点に、朔望月29.530588853日で割った余り。
   var moonShape = document.getElementById('moon-shape');
+  var moonBody = document.getElementById('moon-body');
   var moonGlowCircle = document.getElementById('moon-glow-circle');
   var sunCore = document.getElementById('sun-core');
   var dawnFadeX = document.getElementById('dawn-fade-x');
@@ -1780,6 +1787,12 @@
       pts.push((MCX + MR * (lx * ux + s * vx)).toFixed(1) + ',' + (MCY + MR * (lx * uy + s * vy)).toFixed(1));
     }
     moonShape.setAttribute('d', 'M ' + pts.join(' L ') + ' Z');
+    // 身体の円も月の中心に付いていく：月齢で描き直す時も、広い幅で
+    // 月を置き直す時も、影の部分から星が透けない状態を保つ
+    if (moonBody){
+      moonBody.setAttribute('cx', MCX.toFixed(1));
+      moonBody.setAttribute('cy', MCY.toFixed(1));
+    }
     if (moonGlowCircle){
       var ill = (1 - Math.cos(2 * Math.PI * moonFrac)) / 2;
       moonGlowCircle.style.opacity = (MOON_GLOW_OP_MIN + MOON_GLOW_OP_RANGE * ill).toFixed(2);
