@@ -448,12 +448,14 @@
         <stop offset="0.98" stop-color="#ff9a24" stop-opacity="0.16"/>
         <stop offset="1" stop-color="#ff9a24" stop-opacity="0"/>
       </radialGradient>
-      <!-- 月の滲む光 -->
-      <radialGradient id="moon-glow" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stop-color="#f5edd6" stop-opacity="0.34"/>
-        <stop offset="0.55" stop-color="#f5edd6" stop-opacity="0.12"/>
-        <stop offset="1" stop-color="#f5edd6" stop-opacity="0"/>
-      </radialGradient>
+      <!-- 月の影で星を隠すためのマスク：影の円盤を塗るのではなく、
+           星の層から満月と同じ大きさの円だけを抜く。影の部分には
+           空そのものが見えるので、周囲との色の差は原理的に出ない。
+           円の中心は下のスクリプトが月の中心に合わせて動かす -->
+      <mask id="moon-star-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1440" height="620">
+        <rect x="0" y="0" width="1440" height="620" fill="#ffffff"/>
+        <circle id="moon-mask-circle" cx="505" cy="128" r="38" fill="#000000"/>
+      </mask>
       <!-- 静かに光る一番星の滲み -->
       <radialGradient id="star-glow" cx="0.5" cy="0.5" r="0.5">
         <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
@@ -482,12 +484,19 @@
       <filter id="blur-xs" x="-40%" y="-40%" width="180%" height="180%">
         <feGaussianBlur stdDeviation="0.8"/>
       </filter>
+      <!-- 月の光の滲み用：光っている形そのものを強めにぼかす。三日月は
+           細い形なので、ぼかしの範囲は形の幅に対して大きく取り、滲みが
+           範囲の端で切れて線にならないようにする -->
+      <filter id="blur-moon-glow" x="-600%" y="-80%" width="1300%" height="260%">
+        <feGaussianBlur stdDeviation="7"/>
+      </filter>
     </defs>
 
     <!-- 空 -->
     <rect x="0" y="0" width="1440" height="620" fill="url(#sky)"/>
 
-    <!-- 星雲のような色の滲み：面に情報量と深さを持たせる -->
+    <!-- 星雲のような色の滲み：面に情報量と深さを持たせる。
+         空そのものの色なので、月の影の部分にもそのまま見える -->
     <g filter="url(#blur-xl)">
       <ellipse cx="300" cy="120" rx="330" ry="130" fill="#26355e" opacity="0.5"/>
       <ellipse cx="1150" cy="90" rx="300" ry="120" fill="#1b2748" opacity="0.55"/>
@@ -496,8 +505,8 @@
       <ellipse cx="1250" cy="330" rx="320" ry="120" fill="#b27c2a" opacity="0.38"/>
     </g>
 
-    <!-- ぼかした光の粒：奥に漂う大きな星屑 -->
-    <g filter="url(#blur-sm)">
+    <!-- ぼかした光の粒：奥に漂う大きな星屑。星と同じく月の影の円で抜く -->
+    <g filter="url(#blur-sm)" mask="url(#moon-star-mask)">
       <circle cx="29.5" cy="34.4" r="6" fill="#ffdf9e" opacity="0.09"/>
       <circle cx="569.2" cy="398.6" r="3" fill="#cfe0ff" opacity="0.11"/>
       <circle cx="203.6" cy="163.3" r="7" fill="#ffdf9e" opacity="0.05"/>
@@ -536,8 +545,9 @@
       <circle cx="1090.7" cy="25.2" r="6.6" fill="#ffdf9e" opacity="0.11"/>
     </g>
 
-    <!-- 星屑：大きさと明さのばらつく粒子として面に漂う -->
-    <g>
+    <!-- 星屑：大きさと明さのばらつく粒子として面に漂う。
+         月の影の円の内側はマスクで抜き、影の部分に星が透けないようにする -->
+    <g mask="url(#moon-star-mask)">
       <circle class="ss" cx="11.3" cy="298.2" r="1.3" fill="#e8ecff" style="--o:0.25;animation-duration:5.14s;animation-delay:-1.70s"/>
       <circle class="ss" cx="535.8" cy="189.9" r="0.6" fill="#e8ecff" style="--o:0.50;animation-duration:5.10s;animation-delay:-0.25s"/>
       <circle class="ss" cx="1398.7" cy="419.4" r="0.8" fill="#fdfbf3" style="--o:0.17;animation-duration:5.33s;animation-delay:-4.65s"/>
@@ -1048,8 +1058,9 @@
     </g>
 
     <!-- 絵の中の星：空の一部として焼き込んだ細かい星屑。瞬かず静止し、
-         月と太陽の光に近い所では薄く、空の深い所でははっきり見える -->
-    <g id="sky-stars">
+         月と太陽の光に近い所では薄く、空の深い所でははっきり見える。
+         こちらの星も月の影の円で抜く -->
+    <g id="sky-stars" mask="url(#moon-star-mask)">
       <circle class="ss" cx="516.4" cy="1.7" r="1.6" fill="#fdfbf3" style="--o:0.45;animation-duration:3.35s;animation-delay:-6.59s"/>
       <circle class="ss" cx="1332.4" cy="148.3" r="1.2" fill="#cfe0ff" style="--o:0.54;animation-duration:6.38s;animation-delay:-2.07s"/>
       <circle class="ss" cx="963.7" cy="98.8" r="0.9" fill="#fdfbf3" style="--o:0.69;animation-duration:5.23s;animation-delay:-3.68s"/>
@@ -1327,18 +1338,19 @@
       <circle class="ss" cx="1082.2" cy="340.8" r="1.4" fill="#e8ecff" style="--o:0.44;animation-duration:4.31s;animation-delay:-3.87s"/>
     </g>
     <!-- 大きな星は置かない。ここも他の星と同じ細かい粒＋小さな暈だけにする -->
-    <g>
+    <g mask="url(#moon-star-mask)">
       <circle cx="985" cy="96" r="14" fill="url(#star-glow)" opacity="0.55"/>
       <circle class="ss" cx="985" cy="96" r="1.7" fill="#ffffff" style="--o:0.95;animation-duration:4.2s;animation-delay:-1.3s"/>
     </g>
 
     <!-- 月：三日月で固定せず、その日の月齢に合わせた満ち欠けを描く。初期値は2026-12-04の月齢（約24.3日、下弦を過ぎた欠け際）で、開いた日にスクリプトが今日の形へ差し替える -->
-    <circle id="moon-glow-circle" cx="505" cy="128" r="78" fill="url(#moon-glow)"/>
-    <!-- 月の身体：光る形の下に円盤全体を覆う不透明な円を置く。月は実物の
-         身体なので、影の部分でも後ろの星を隠す。色はその高さの空の藍に
-         合わせ、円盤の縁が線として強く読めないようにする。中心は下の
-         スクリプトが月の中心（MCX・MCY）に合わせて動かす -->
-    <circle id="moon-body" cx="505" cy="128" r="38" fill="#141a3e"/>
+    <!-- 月の影は塗らない：星の層を満月と同じ大きさの円で抜いてあるので、
+         影の部分には星の無い空そのものが見え、周囲と色の差が出ない -->
+    <!-- 光の滲み：円形のハローではなく、光っている形そのものを強めに
+         ぼかして、光る形の下に置く。滲みが三日月の形に沿って広がるので、
+         光は光っている所から出ているように読める。
+         形は下のスクリプトが月齢の形と一緒に差し替える -->
+    <path id="moon-glow-shape" filter="url(#blur-moon-glow)" fill="#f5edd6" opacity="0.38" d="M 505.0,90.0 L 501.7,90.1 L 498.4,90.6 L 495.2,91.3 L 492.0,92.3 L 488.9,93.6 L 486.0,95.1 L 483.2,96.9 L 480.6,98.9 L 478.1,101.1 L 475.9,103.6 L 473.9,106.2 L 472.1,109.0 L 470.6,111.9 L 469.3,115.0 L 468.3,118.2 L 467.6,121.4 L 467.1,124.7 L 467.0,128.0 L 467.1,131.3 L 467.6,134.6 L 468.3,137.8 L 469.3,141.0 L 470.6,144.1 L 472.1,147.0 L 473.9,149.8 L 475.9,152.4 L 478.1,154.9 L 480.6,157.1 L 483.2,159.1 L 486.0,160.9 L 488.9,162.4 L 492.0,163.7 L 495.2,164.7 L 498.4,165.4 L 501.7,165.9 L 505.0,166.0 L 503.6,165.9 L 502.1,165.4 L 500.7,164.7 L 499.4,163.7 L 498.0,162.4 L 496.8,160.9 L 495.6,159.1 L 494.4,157.1 L 493.4,154.9 L 492.4,152.4 L 491.5,149.8 L 490.8,147.0 L 490.1,144.1 L 489.5,141.0 L 489.1,137.8 L 488.8,134.6 L 488.6,131.3 L 488.6,128.0 L 488.6,124.7 L 488.8,121.4 L 489.1,118.2 L 489.5,115.0 L 490.1,111.9 L 490.8,109.0 L 491.5,106.2 L 492.4,103.6 L 493.4,101.1 L 494.4,98.9 L 495.6,96.9 L 496.8,95.1 L 498.0,93.6 L 499.4,92.3 L 500.7,91.3 L 502.1,90.6 L 503.6,90.1 L 505.0,90.0 Z"/>
     <path id="moon-shape" filter="url(#blur-xs)" fill="#f5edd6" opacity="0.95" d="M 505.0,90.0 L 501.7,90.1 L 498.4,90.6 L 495.2,91.3 L 492.0,92.3 L 488.9,93.6 L 486.0,95.1 L 483.2,96.9 L 480.6,98.9 L 478.1,101.1 L 475.9,103.6 L 473.9,106.2 L 472.1,109.0 L 470.6,111.9 L 469.3,115.0 L 468.3,118.2 L 467.6,121.4 L 467.1,124.7 L 467.0,128.0 L 467.1,131.3 L 467.6,134.6 L 468.3,137.8 L 469.3,141.0 L 470.6,144.1 L 472.1,147.0 L 473.9,149.8 L 475.9,152.4 L 478.1,154.9 L 480.6,157.1 L 483.2,159.1 L 486.0,160.9 L 488.9,162.4 L 492.0,163.7 L 495.2,164.7 L 498.4,165.4 L 501.7,165.9 L 505.0,166.0 L 503.6,165.9 L 502.1,165.4 L 500.7,164.7 L 499.4,163.7 L 498.0,162.4 L 496.8,160.9 L 495.6,159.1 L 494.4,157.1 L 493.4,154.9 L 492.4,152.4 L 491.5,149.8 L 490.8,147.0 L 490.1,144.1 L 489.5,141.0 L 489.1,137.8 L 488.8,134.6 L 488.6,131.3 L 488.6,128.0 L 488.6,124.7 L 488.8,121.4 L 489.1,118.2 L 489.5,115.0 L 490.1,111.9 L 490.8,109.0 L 491.5,106.2 L 492.4,103.6 L 493.4,101.1 L 494.4,98.9 L 495.6,96.9 L 496.8,95.1 L 498.0,93.6 L 499.4,92.3 L 500.7,91.3 L 502.1,90.6 L 503.6,90.1 L 505.0,90.0 Z"/>
 
     <!-- 朝焼けの帯：高さだけで決まる帯を幅いっぱいに敷くが、横方向は
@@ -1694,8 +1706,8 @@
   // 太陽（地平の光源）→月への向きを軸に描くので、光る側は常に出どころの方を向く。
   // 月齢は新月（2000-01-06 18:14 UTC）を起点に、朔望月29.530588853日で割った余り。
   var moonShape = document.getElementById('moon-shape');
-  var moonBody = document.getElementById('moon-body');
-  var moonGlowCircle = document.getElementById('moon-glow-circle');
+  var moonMaskCircle = document.getElementById('moon-mask-circle');
+  var moonGlowShape = document.getElementById('moon-glow-shape');
   var sunCore = document.getElementById('sun-core');
   var dawnFadeX = document.getElementById('dawn-fade-x');
   var sceneBox = document.querySelector('.scene');
@@ -1708,9 +1720,9 @@
   // 広い幅（PC）で月と太陽を画角の端寄りへ置き直す境目の幅と、左端からの割合
   var WIDE_MIN_WIDTH = 640;
   var MOON_WIDE_FRAC = 0.13, SUN_WIDE_FRAC = 0.85;
-  // 月の滲み：太陽側へ寄せる量と、濃さの係数（満ち欠け ill に対して下限＋幅）
-  var MOON_GLOW_SHIFT = 14;
-  var MOON_GLOW_OP_MIN = 0.35, MOON_GLOW_OP_RANGE = 0.65;
+  // 月の滲み：光っている形そのものをぼかした物の濃さ（満ち欠け ill に対して下限＋幅）。
+  // 細い三日月ではぼかしで濃さが薄まる分、下限を持たせて滲みが消えないようにする
+  var MOON_GLOW_OP_MIN = 0.34, MOON_GLOW_OP_RANGE = 0.26;
   // 星屑の密度：幕の面積をこの基準面積で割り、広げ方はこの上限まで
   var STAR_DENSITY_BASE_AREA = 810000, STAR_DENSITY_MAX_SCALE = 2.4;
   // 星屑の大きさの配分：乱数がこの割合までは小さい粒、次までは中くらいの粒、
@@ -1786,19 +1798,21 @@
       lx = coeff * Math.cos(th); s = Math.sin(th);
       pts.push((MCX + MR * (lx * ux + s * vx)).toFixed(1) + ',' + (MCY + MR * (lx * uy + s * vy)).toFixed(1));
     }
-    moonShape.setAttribute('d', 'M ' + pts.join(' L ') + ' Z');
-    // 身体の円も月の中心に付いていく：月齢で描き直す時も、広い幅で
-    // 月を置き直す時も、影の部分から星が透けない状態を保つ
-    if (moonBody){
-      moonBody.setAttribute('cx', MCX.toFixed(1));
-      moonBody.setAttribute('cy', MCY.toFixed(1));
+    var moonD = 'M ' + pts.join(' L ') + ' Z';
+    moonShape.setAttribute('d', moonD);
+    // 星を抜く円も月の中心に付いていく：広い幅で月を置き直す時も、
+    // 影の部分から星が透けない状態を保つ。中心が変わった時だけ
+    // 書き換え、スクロールのたびに星の層を描き直させない
+    if (moonMaskCircle && moonMaskCircle.getAttribute('cx') !== MCX.toFixed(1)){
+      moonMaskCircle.setAttribute('cx', MCX.toFixed(1));
+      moonMaskCircle.setAttribute('cy', MCY.toFixed(1));
     }
-    if (moonGlowCircle){
+    // 滲みは光っている形そのもの：同じ path をぼかして下に置くので、
+    // 月齢で形が変わっても滲みが形に付いていく。濃さは満ち欠けに合わせる
+    if (moonGlowShape){
       var ill = (1 - Math.cos(2 * Math.PI * moonFrac)) / 2;
-      moonGlowCircle.style.opacity = (MOON_GLOW_OP_MIN + MOON_GLOW_OP_RANGE * ill).toFixed(2);
-      // 滲みも太陽側へ少し寄せる（光は出どころ側から届く）
-      moonGlowCircle.setAttribute('cx', (MCX + ux * MOON_GLOW_SHIFT).toFixed(1));
-      moonGlowCircle.setAttribute('cy', (MCY + uy * MOON_GLOW_SHIFT).toFixed(1));
+      moonGlowShape.setAttribute('d', moonD);
+      moonGlowShape.style.opacity = (MOON_GLOW_OP_MIN + MOON_GLOW_OP_RANGE * ill).toFixed(2);
     }
   }
   drawMoon(SUNY0);
